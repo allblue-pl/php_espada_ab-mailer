@@ -25,10 +25,24 @@ use Override;
  *     Mail_NextTry: int|null,
  *     Mail_Sent: int|null,
  * }
+
+ * @phpstan-type _T_TVRABMailer_MailLogs_Grouped_Variant array{
+ *     Id: int,
+ *     Mail__Id: int,
+ *     DateTime: int,
+ *     Error: int,
+ *     Data: mixed,
+ *     Mail_Id: int,
+ *     Mail_ToMail: string,
+ *     Mail_ToName: string,
+ *     Mail_Data: mixed,
+ *     Mail_TryNr: int,
+ *     Mail_NextTry: int|null,
+ *     Mail_Sent: int|null,
+ *     ...<string,mixed>}
  */
 abstract class _TMailLogs_Grouped extends _TMailLogs {
     /**
-     *
      * @param _T_TVRABMailer_MailLogs_Grouped $row
      * @return _T_TVRABMailer_MailLogs_Grouped
      */
@@ -45,8 +59,7 @@ abstract class _TMailLogs_Grouped extends _TMailLogs {
         return $rows;
     }
 
-    // /**
-    //  *
+    // /*
     //  * @param array|null $row
     //  * @return _T_TVRABMailer_MailLogs_Grouped|null
     //  */
@@ -56,13 +69,22 @@ abstract class _TMailLogs_Grouped extends _TMailLogs {
     // }
 
     // /**
-    //  *
     //  * @param array $rows
     //  * @return list<_T_TVRABMailer_MailLogs_Grouped>
     //  */
     // static public function CastRows(array $rows): array {
     //     return $rows;
     // }
+
+    /**
+     * @param _TMailLogs_Grouped $table
+     * @param _T_TVRABMailer_MailLogs_Grouped_Variant $row
+     * @return _T_TVRABMailer_MailLogs_Grouped
+     */
+    static public function RawVariantRow(TTable $table, array $row): array {
+        /* @phpstan-ignore return.type */
+        return $table->stripRow($row);
+    }
 
 
     public function __construct(MDatabase $db, $tablePrefix = 'abm_ml') {

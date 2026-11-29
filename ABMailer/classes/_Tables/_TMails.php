@@ -49,7 +49,6 @@ use Override;
  */
 class _TMails extends TTable {
     /**
-     *
      * @param _T_TRABMailer_Mails $row
      * @return _T_TRABMailer_Mails
      */
@@ -58,7 +57,6 @@ class _TMails extends TTable {
     }
 
     /**
-     *
      * @param _T_TRABMailer_Mails_Insert $row
      * @return _T_TRABMailer_Mails_Insert
      */
@@ -67,7 +65,6 @@ class _TMails extends TTable {
     }
 
     /**
-     *
      * @param _T_TRABMailer_Mails_Update $row
      * @return _T_TRABMailer_Mails_Update
      */
@@ -76,7 +73,6 @@ class _TMails extends TTable {
     }
 
     /**
-     *
      * @param list<_T_TRABMailer_Mails> $rows
      * @return list<_T_TRABMailer_Mails>
      */
@@ -85,7 +81,6 @@ class _TMails extends TTable {
     }
 
     // /**
-    //  *
     //  * @param array|null $row
     //  * @return _T_TRABMailer_Mails|null
     //  */
@@ -104,7 +99,6 @@ class _TMails extends TTable {
     // }
 
     /**
-     *
      * @param _T_TRABMailer_Mails_Variant $row
      * @return _T_TRABMailer_Mails
      */
