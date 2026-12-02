@@ -10,6 +10,7 @@ use EC\Api\CArgs;
 use EC\Api\CResult;
 use EC\Api\SApi;
 use EC\Api\SDBApi;
+use EC\Config\CConfig;
 use EC\Config\HConfig;
 use EC\Database\MDatabase;
 use EC\Mailer\CMail;
@@ -39,7 +40,8 @@ class AMailer extends AApi {
                 return;
 
             if (!E\Path::Data_Exists("ABMailer", "hasMail")) {
-                $result = CResult::Success();
+                $result = CResult::Success()
+                    ->debug("No mails to process.");
                 echo $result->getJSON();
                 exit();
             }
@@ -63,6 +65,9 @@ class AMailer extends AApi {
     }
 
     public function action_ProcessMail(CArgs $args): CResult {
+        if (!$args->get("secret") !== HConfig::GetRequired("ABMailer", "hash"))
+            return CResult::Failure("Wrong 'secret'.");
+
         $id = (int)$args->get("id");
 
         $this->db->transaction_Start();
@@ -119,6 +124,9 @@ class AMailer extends AApi {
     }
 
     public function action_ProcessQueue(CArgs $args): CResult {
+        if ($args->get("secret") !== HConfig::GetRequired("ABMailer", "secret"))
+            return CResult::Failure("Wrong 'secret'.");
+
         $this->db->transaction_Start();
 
         $mailsCount = HConfig::GetRequired("ABMailer", "mailsProcessorQueueCount");
@@ -128,14 +136,6 @@ class AMailer extends AApi {
         $rMails = $tMails->select_Where([
             [ "NextTry", "<=", time() ],
         ], "ORDER BY Id LIMIT {$mailsCount}");
-
-        if (count($rMails) < $mailsCount) {
-            try {
-                unlink(E\Path::Data("ABMailer", "hasMail"));
-            } catch (Exception $e) {
-                // Do nothing
-            }
-        }
 
         $rMails_Update = [];
         foreach ($rMails as $rMail) {
@@ -154,7 +154,10 @@ class AMailer extends AApi {
 
         $rMails_Update = [];
         $rLogs_Update = [];
+        $processedMails = 0;
         foreach ($rMails as $rMail) {
+            $processedMails++;
+
             $mailError = null;
             $logData = null;
             try {
@@ -174,6 +177,8 @@ class AMailer extends AApi {
                     "Sent" => time(),
                 ]);
             } else {
+                $success = false;
+
                 $rLogs_Update[] = _TMailLogs::AssertRow_Insert([
                     "Id" => null,
                     "Data" => $logData,
@@ -184,13 +189,30 @@ class AMailer extends AApi {
             }
         }
 
+        $this->db->transaction_Start();
+
         if (!$tMails->update($rMails_Update))
             CResult::Failure("Cannot update mails after sending.");
 
         if (!(new _TMailLogs($this->db))->update($rLogs_Update))
             CResult::Failure("Cannot update mail logs after sending.");
-        
-        return CResult::Success();
+
+        $count = ($tMails->count_Where([
+            [ "Sent", null, "IS NULL" ],
+        ], "", true));
+        if ($count === 0) {
+            try {
+                unlink(E\Path::Data("ABMailer", "hasMail"));
+            } catch (Exception $e) {
+
+            }
+        }
+
+        if (!$this->db->transaction_Finish(true))
+            return CResult::Failure("Cannot commit after sending.");
+
+        return CResult::Success()
+            ->debug("Processed mails: {$processedMails}");
     }
 
 

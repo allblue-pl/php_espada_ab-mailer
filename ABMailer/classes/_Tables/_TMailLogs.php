@@ -14,28 +14,28 @@ use Override;
  *     Id: int,
  *     Mail__Id: int,
  *     DateTime: int,
- *     Error: int,
+ *     Error: string,
  *     Data: mixed,
  * }
  * @phpstan-type _T_TRABMailer_MailLogs_Insert array{
  *     Id: int|null,
  *     Mail__Id: int,
  *     DateTime: int,
- *     Error: int,
+ *     Error: string,
  *     Data: mixed,
  * }
  * @phpstan-type _T_TRABMailer_MailLogs_Update array{
  *     Id?: int|null,
  *     Mail__Id?: int,
  *     DateTime?: int,
- *     Error?: int,
+ *     Error?: string,
  *     Data?: mixed,
  * }
  * @phpstan-type _T_TRABMailer_MailLogs_Variant array{
  *     Id: int,
  *     Mail__Id: int,
  *     DateTime: int,
- *     Error: int,
+ *     Error: string,
  *     Data: mixed,
  *     ...<string,mixed>}
  */
@@ -109,7 +109,7 @@ class _TMailLogs extends TTable {
             'Id' => new Database\FLong(true), 
             'Mail__Id' => new Database\FLong(true), 
             'DateTime' => new Database\FTime(true), 
-            'Error' => new Database\FLong(true), 
+            'Error' => new Database\FString(true, 1024), 
             'Data' => new Database\FText(true, 'medium'), 
         ]);
         $this->setPKs([ 'Id' ]);
